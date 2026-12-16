@@ -1,0 +1,21 @@
+{
+  "name": "sora-md",
+  "version": "0.1",
+  "description": "SORA MD V0.1  - WhatsApp Bot by CM | Depth Vault",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "pair": "node pair-server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "latest",
+    "pino": "latest",
+    "axios": "latest",
+    "express": "latest",
+    "cors": "latest"
+  }
+}

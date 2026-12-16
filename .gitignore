@@ -1,0 +1,8 @@
+node_modules/
+soramdv1/
+pair-*/
+session-*.txt
+session-id.txt
+db.json
+.env
+.DS_Store
