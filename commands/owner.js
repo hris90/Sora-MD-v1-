@@ -1,0 +1,17 @@
+const fs = require('fs');
+function isOwner(ex){
+  try{ const cfg=JSON.parse(fs.readFileSync('./config.json')); const owner=(cfg.owner||cfg.number||'').replace(/[^0-9]/g,''); return ex.sender.replace(/[^0-9]/g,'')===owner; }catch{ return false; }
+}
+function check(reply,ex){ if(!isOwner(ex)){ reply('❌ Owner only!'); return false; } return true; }
+module.exports=[
+ {name:'broadcast',desc:'Broadcast (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; if(!a.length) return reply('Use: .broadcast Hello'); const chats=await s.groupFetchAllParticipating().catch(()=>({})); let c=0; for(let id of Object.keys(chats)){ try{ await s.sendMessage(id,{text:`📢 *SORA BROADCAST*\n\n${a.join(' ')}`}); c++; }catch{} } reply(`✅ Sent to ${c} groups!`); }},
+ {name:'restart',desc:'Restart bot (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; await reply('🔄 Restarting...'); process.exit(0); }},
+ {name:'shutdown',desc:'Shutdown (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; await reply('🛑 Shutting down...'); process.exit(0); }},
+ {name:'setbio',desc:'Set bot bio (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; if(!a.length) return reply('Use: .setbio text'); try{ await s.updateProfileStatus(a.join(' ')); reply('✅ Bio updated!'); }catch{ reply('❌ Failed'); } }},
+ {name:'block',desc:'Block user (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]||(a[0]?a[0]+'@s.whatsapp.net':null); if(!jid) return reply('Use: .block @user'); await s.updateBlockStatus(jid,'block'); reply('🚫 Blocked!'); }},
+ {name:'unblock',desc:'Unblock (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]||(a[0]?a[0]+'@s.whatsapp.net':null); if(!jid) return reply('Use: .unblock @user'); await s.updateBlockStatus(jid,'unblock'); reply('✅ Unblocked!'); }},
+ {name:'join',desc:'Join group (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; if(!a[0]) return reply('Use: .join <link>'); try{ await s.groupAcceptInvite(a[0].split('/').pop()); reply('✅ Joined!'); }catch{ reply('❌ Failed'); } }},
+ {name:'leave',desc:'Leave group (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; if(!ex.isGroup) return reply('Use in group'); await reply('👋 Leaving...'); await s.groupLeave(f); }},
+ {name:'addcoins',desc:'Give coins (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]; const amt=parseInt(a[1]||a[0]); if(!jid||!amt) return reply('Use: .addcoins @user 1000'); global.db.economy=global.db.economy||{}; if(!global.db.economy[jid]) global.db.economy[jid]={coins:0,bank:0,lastDaily:0,lastWork:0}; global.db.economy[jid].coins+=amt; ex.saveDB(); reply(`✅ Gave ${amt} to @${jid.split('@')[0]}`); }},
+ {name:'removecoins',desc:'Remove coins (Owner)',run:async(s,f,m,a,reply,ex)=>{ if(!check(reply,ex)) return; const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]; const amt=parseInt(a[1]||a[0]); if(!jid||!amt) return reply('Use: .removecoins @user 100'); if(global.db.economy?.[jid]) global.db.economy[jid].coins=Math.max(0,global.db.economy[jid].coins-amt); ex.saveDB(); reply(`✅ Removed ${amt}`); }},
+];

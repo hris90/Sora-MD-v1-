@@ -1,0 +1,15 @@
+const axios = require('axios');
+const fs = require('fs');
+module.exports=[
+ {name:'antidel',desc:'Anti-Delete on/off',run:async(s,f,m,a,reply,ex)=>{ global.db.settings[f]=global.db.settings[f]||{}; global.db.settings[f].antidel=a[0]!=='off'; ex.saveDB(); reply(`🛡️ Anti-Delete: ${global.db.settings[f].antidel?'ON ✅':'OFF ❌'}`); }},
+ {name:'antiviewonce',desc:'Anti-ViewOnce on/off',run:async(s,f,m,a,reply,ex)=>{ global.db.settings[f]=global.db.settings[f]||{}; global.db.settings[f].antiviewonce=a[0]!=='off'; ex.saveDB(); reply(`👁️ Anti-ViewOnce: ${global.db.settings[f].antiviewonce?'ON ✅':'OFF ❌'}`); }},
+ {name:'antidelall',desc:'Anti-Delete globally',run:async(s,f,m,a,reply,ex)=>{ global.db.settings['global']=global.db.settings['global']||{}; global.db.settings['global'].antidel=a[0]!=='off'; ex.saveDB(); reply(`🛡️ Global Anti-Delete: ${global.db.settings['global'].antidel?'ON':'OFF'}`); }},
+ {name:'antiviewall',desc:'Anti-ViewOnce globally',run:async(s,f,m,a,reply,ex)=>{ global.db.settings['global']=global.db.settings['global']||{}; global.db.settings['global'].antiviewonce=a[0]!=='off'; ex.saveDB(); reply(`👁️ Global Anti-ViewOnce: ${global.db.settings['global'].antiviewonce?'ON':'OFF'}`); }},
+ {name:'autostatus',desc:'Auto view status',run:async(s,f,m,a,reply,ex)=>{ global.db.settings['global']=global.db.settings['global']||{}; global.db.settings['global'].autostatus=a[0]!=='off'; ex.saveDB(); reply(`👀 Auto Status: ${global.db.settings['global'].autostatus?'ON':'OFF'}`); }},
+ {name:'qr',desc:'Make QR from text',run:async(s,f,m,a,reply,ex)=>{ if(!a.length) return reply('Use: .qr Hello'); await ex.sendImg(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(a.join(' '))}`, '📷 QR: '+a.join(' ')); }},
+ {name:'short',desc:'Shorten link',run:async(s,f,m,a,reply)=>{ if(!a[0]) return reply('Use: .short <link>'); try{ const r=await axios.get(`https://is.gd/create.php?format=simple&url=${encodeURIComponent(a[0])}`); reply(`🔗 Short: ${r.data}`); }catch{ reply('❌ Failed'); } }},
+ {name:'screenshot',desc:'Screenshot website',run:async(s,f,m,a,reply,ex)=>{ if(!a[0]) return reply('Use: .screenshot google.com'); const url=a[0].startsWith('http')?a[0]:'https://'+a[0]; await ex.sendImg(`https://image.thum.io/get/width/800/${url}`, '📸 '+url); }},
+ {name:'calc',desc:'Calculator',run:async(s,f,m,a,reply)=>{ try{ reply(`🧮 ${a.join(' ')} = ${eval(a.join(' '))}`); }catch{ reply('Use: .calc 5*5+2'); } }},
+ {name:'weather',desc:'Weather by city',run:async(s,f,m,a,reply)=>{ if(!a.length) return reply('Use: .weather Harare'); try{ const r=await axios.get(`https://wttr.in/${encodeURIComponent(a.join(' '))}?format=j1`); const c=r.data.current_condition[0]; reply(`🌤️ *${a.join(' ')}*\n🌡️ ${c.temp_C}°C | 💧 ${c.humidity}% | 🌬️ ${c.windspeedKmph} km/h\n☁️ ${c.weatherDesc[0].value}`); }catch{ reply('❌ Weather failed'); } }},
+ {name:'channel',desc:'Join Sora MD Channel',run:async(s,f,m,a,reply,ex)=>{ reply(`📢 *SORA MD OFFICIAL CHANNEL*\n\nSORA MD UPDATES\n\n👉 FOLLOW HERE:\nhttps://whatsapp.com/channel/0029Vb9Lm921NCrOCKMFSh1M\n\nTap link > FOLLOW ✅`); }},
+];

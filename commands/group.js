@@ -1,0 +1,14 @@
+module.exports=[
+ {name:'promote',desc:'Promote @user',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]; if(!jid) return reply('Use: .promote @user'); await s.groupParticipantsUpdate(f,[jid],'promote'); reply('✅ Promoted!'); }},
+ {name:'demote',desc:'Demote @user',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]; if(!jid) return reply('Use: .demote @user'); await s.groupParticipantsUpdate(f,[jid],'demote'); reply('✅ Demoted!'); }},
+ {name:'kick',desc:'Kick @user',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]; if(!jid) return reply('Use: .kick @user'); await s.groupParticipantsUpdate(f,[jid],'remove'); reply('👢 Kicked!'); }},
+ {name:'add',desc:'Add number',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); if(!a[0]) return reply('Use: .add 26377...'); await s.groupParticipantsUpdate(f,[a[0]+'@s.whatsapp.net'],'add'); reply('✅ Added!'); }},
+ {name:'remove',desc:'Remove @user',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); const jid=m.message.extendedTextMessage?.contextInfo?.mentionedJid?.[0]; if(!jid) return reply('Use: .remove @user'); await s.groupParticipantsUpdate(f,[jid],'remove'); reply('✅ Removed!'); }},
+ {name:'tagall',desc:'Tag all',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); const meta=await s.groupMetadata(f); const mem=meta.participants.map(p=>p.id); await s.sendMessage(f,{text:'📢 *SORA TAGALL*\n\n'+mem.map(x=>'@'+x.split('@')[0]).join('\n'), mentions:mem}); }},
+ {name:'hidetag',desc:'Hide tag',run:async(s,f,m,a,reply,ex)=>{ if(!ex.isGroup) return reply('Only in groups'); const meta=await s.groupMetadata(f); const mem=meta.participants.map(p=>p.id); await s.sendMessage(f,{text:a.join(' ')||'📢 Sora MD', mentions:mem}); }},
+ {name:'open',desc:'Open group',run:async(s,f,m,a,reply)=>{ await s.groupSettingUpdate(f,'not_announcement'); reply('🔓 Group opened!'); }},
+ {name:'close',desc:'Close group',run:async(s,f,m,a,reply)=>{ await s.groupSettingUpdate(f,'announcement'); reply('🔒 Group closed! Only admins'); }},
+ {name:'grouplink',desc:'Get link',run:async(s,f,m,a,reply)=>{ const c=await s.groupInviteCode(f); reply('🔗 https://chat.whatsapp.com/'+c); }},
+ {name:'groupinfo',desc:'Group info',run:async(s,f,m,a,reply)=>{ const meta=await s.groupMetadata(f); reply(`*GROUP INFO*\n📛 ${meta.subject}\n👥 ${meta.participants.length} members\n📝 ${meta.desc||'No desc'}`); }},
+ {name:'revoke',desc:'Revoke link',run:async(s,f,m,a,reply)=>{ const c=await s.groupRevokeInvite(f); reply('🔗 New link: https://chat.whatsapp.com/'+c); }},
+];
