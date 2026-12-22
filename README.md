@@ -14,11 +14,11 @@
 ### 📢 Official Channel
 https://whatsapp.com/channel/0029Vb9Lm921NCrOCKMFSh1M
 
-### 🚀 Deploy to Render
+### pairing site 
 
-**1. Pair Site:**
-- Build: `npm install`
-- Start: `node pair-server.js`
+https://sora-md-v1-pair-site.onrender.com/
+
+### 🚀 Deploy to Render
 
 **2. Bot:**
 - Build: `npm install`
